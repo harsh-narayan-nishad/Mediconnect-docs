@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: `Engineering documentation for ${BRAND_NAME}: architecture, syllabus notes, research and interview prep. ${BRAND_TAGLINE}`,
   applicationName: `${BRAND_NAME} docs`,
   openGraph: { title: `${BRAND_NAME} docs`, description: BRAND_TAGLINE, type: "website" },
+  // Same favicon as the Mediconnect patient app (Medconnect-User-main/public/logo.svg).
+  icons: { icon: [{ url: "/logo.svg", type: "image/svg+xml" }] },
 };
 
 export const viewport: Viewport = {

@@ -27,6 +27,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next's own static files, the favicon and public images (the logo shown on the sign-in page).
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/).*)"],
+  // Everything except Next's own static files, the favicons and public images (the logo shown on the sign-in page).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.svg|images/).*)"],
 };
