@@ -38,7 +38,8 @@ export function PublicShell({ children, autoHideNav = false }: { children: React
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <PublicMenu />
             <Link href="/" aria-label={`${BRAND_NAME} notes`} className="rounded-lg transition-opacity hover:opacity-80">
-              <span className="text-[13px] font-medium tracking-tight text-ink">{BRAND_NAME}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/logo/auth-logo-wordmark.svg" alt={BRAND_NAME} width={140} height={28} className="block h-7 w-auto rounded-md" />
             </Link>
           </div>
           <ThemeSwitch />

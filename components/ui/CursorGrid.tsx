@@ -663,7 +663,8 @@ const CursorGrid = ({
       gl.deleteTexture(stateTexture);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(shader.program);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      // No loseContext() here: React StrictMode (dev) runs this cleanup and then the effect again on the SAME canvas,
+      // which would get the dead context back and draw nothing (no grid, no hover). The browser frees it with the canvas.
     };
   }, []);
 
