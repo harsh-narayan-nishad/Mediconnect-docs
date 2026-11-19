@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { Footer } from "@/components/Footer/Footer";
+import { AuthGate } from "@/components/Auth/AuthGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -41,8 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <main id="main">{children}</main>
-        <Footer />
+        {/* sign-in gate: the docs open only for a signed-in team member (components/Auth/AuthGate.tsx) */}
+        <AuthGate>
+          <main id="main">{children}</main>
+          <Footer />
+        </AuthGate>
       </body>
     </html>
   );

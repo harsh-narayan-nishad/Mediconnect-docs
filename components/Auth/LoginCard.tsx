@@ -7,13 +7,14 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import CursorGrid from "@/components/ui/CursorGrid";
 import { SocialButtons } from "@/components/Auth/SocialButtons";
 import { BRAND_NAME } from "@/lib/brand";
+import { signIn, signInWithGoogle } from "@/lib/auth/users";
 
 /* Same look as the Pacewise sign-in screen: boxed fields, round ink button, split layout with a cursor-grid panel. */
 const BOX = "block w-full rounded-lg border border-overlay/25 bg-transparent px-4 py-4 text-base text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-ink";
 
 /**
- * Sign-in for the docs. Only the accounts in lib/auth/users.ts exist; there is no sign-up. The password is checked
- * on the server (/api/auth/login), which sets an HttpOnly session cookie that middleware.ts verifies on every request.
+ * Sign-in for the docs. Only the accounts hardcoded in lib/auth/users.ts exist; there is no sign-up and no backend:
+ * the password is checked in the browser and the session is kept in localStorage (see lib/auth/users.ts).
  */
 export function LoginCard() {
   const params = useSearchParams();
@@ -23,30 +24,18 @@ export function LoginCard() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  /** After a successful sign-in: full navigation so the new cookie is sent with the very next request. Only same-site paths are allowed. */
+  /** After a successful sign-in: go to the page that asked for it. Only same-site paths are allowed. */
   function goNext() {
     const next = params?.get("next") ?? "/";
     window.location.assign(next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/");
   }
 
-  /** Google's button hands back a signed ID token; the server verifies it and checks the account is on the team list. */
-  async function onGoogle(credential: string) {
+  /** Google's button hands back an ID token; its e-mail must be one of the team accounts. */
+  function onGoogle(credential: string) {
     if (submitting) return;
     setError(null);
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/auth/google", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential }) });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? "Google sign-in failed.");
-        return;
-      }
-      goNext();
-    } catch {
-      setError("Network error. Check your connection and try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    if (signInWithGoogle(credential)) goNext();
+    else setError("This Google account does not have access to the Mediconnect docs.");
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -55,15 +44,10 @@ export function LoginCard() {
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? "Could not sign in.");
-        return;
-      }
-      goNext();
+      if (await signIn(username, password)) goNext();
+      else setError("Wrong username or password.");
     } catch {
-      setError("Network error. Check your connection and try again.");
+      setError("Could not sign in in this browser.");
     } finally {
       setSubmitting(false);
     }
@@ -76,7 +60,7 @@ export function LoginCard() {
           <div className="mb-3 font-display text-xl tracking-[-0.02em] text-ink-muted">{BRAND_NAME} docs</div>
           <h1 className="mb-10 font-display text-4xl leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl">Sign in to continue.</h1>
           <div className="w-full max-w-sm">
-            <SocialButtons disabled={submitting} onGoogleToken={(t) => void onGoogle(t)} onUnavailable={(m) => setError(m)} />
+            <SocialButtons disabled={submitting} onGoogleToken={(t) => onGoogle(t)} onUnavailable={(m) => setError(m)} />
             <form onSubmit={onSubmit} className="flex flex-col gap-4">
               <label className="block">
                 <span className="sr-only">Username</span>

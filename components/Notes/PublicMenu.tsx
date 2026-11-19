@@ -11,17 +11,13 @@ import { APP_URL, BRAND_NAME } from "@/lib/brand";
 import { setDocsLang, useDocsLang, type DocsLang } from "@/lib/docs/lang";
 import { ui } from "@/lib/docs/i18n";
 import { TickSpinner } from "@/components/ui/TickSpinner";
+import { getSession, signOut, type DocsSession } from "@/lib/auth/users";
 
-interface Me { username: string; name: string; signedInAt: number; expiresAt: number }
 
 /** The signed-in person, shown at the very bottom of the menu: initials, name, username and the session dates. */
 function SignedInAs({ lang }: { lang: DocsLang }) {
-  const [me, setMe] = useState<Me | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/auth/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: Me | null) => { if (alive) setMe(d); }).catch(() => undefined);
-    return () => { alive = false; };
-  }, []);
+  const [me, setMe] = useState<DocsSession | null>(null);
+  useEffect(() => setMe(getSession()), []);
   if (!me) return null;
   const hi = lang === "hi";
   const initials = me.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -358,7 +354,7 @@ export function PublicMenu() {
 
                     <div className="mt-10 border-t border-overlay/10 pt-5">
                       <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="text-base text-ink transition-opacity hover:opacity-70">{lang === "hi" ? `${BRAND_NAME} ${t("open")}` : `${t("open")} ${BRAND_NAME}`}</a>
-                      <button type="button" onClick={() => { void fetch("/api/auth/logout", { method: "POST" }).finally(() => window.location.assign("/login")); }} className="mt-4 block text-base text-ink-muted transition-opacity hover:opacity-70">{lang === "hi" ? "साइन आउट" : "Sign out"}</button>
+                      <button type="button" onClick={() => { signOut(); window.location.assign("/login"); }} className="mt-4 block text-base text-ink-muted transition-opacity hover:opacity-70">{lang === "hi" ? "साइन आउट" : "Sign out"}</button>
                       <SignedInAs lang={lang} />
                     </div>
                   </nav>
