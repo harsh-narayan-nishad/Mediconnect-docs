@@ -1,17 +1,16 @@
 import "server-only";
 
 /**
- * The only accounts that can open the docs. Passwords are never stored: each entry keeps a random salt and a
- * PBKDF2-SHA256 hash (210 000 iterations, 32 bytes). To add a person or change a password, generate a new
- * salt + hash with the same parameters (see README) and replace the entry.
+ * The only accounts that can open the docs. Passwords are not kept here: they are stored and checked by the
+ * Pacewise backend (see app/api/auth/login/route.ts). After the backend accepts a password, the account it
+ * returns must have one of these usernames, or the docs stay closed. To give someone access, add their
+ * Pacewise username here.
  */
-export interface DocsUser { username: string; name: string; salt: string; hash: string }
-
-export const PBKDF2_ITERATIONS = 210_000;
+export interface DocsUser { username: string; name: string }
 
 export const USERS: readonly DocsUser[] = [
-  { username: "aman.jain", name: "Aman Jain", salt: "p-CQRyOmkNXvRH_iVcmL-w", hash: "B6efH0JVxsf4pJbrREDOzYMAsmBMIo6IkbP3B5lLH_U" },
-  { username: "keerti.agarwal", name: "Keerti Agarwal", salt: "1D0jIJliRtW7BDp0DNeu8g", hash: "WrpTKfrkMOhMtox4p79WEwbMbBgPQV84V0hdY_utUEU" },
-  { username: "harsh.nishad", name: "Harsh Narayan Nishad", salt: "VHmxbcyYGNks8bw-IjQOCg", hash: "lwMXQ-BAQILddczZHludxQKbBWxLNbFsmKNlt1UqNC0" },
-  { username: "prasoon.rawat", name: "Prasoon Priya Rawat", salt: "gLNmDd_vGe2GV4CqlfdB1g", hash: "gQmRxclcg_V92Dl7mRvyHzza91jRtQ2_5_rAjtoXdF8" },
+  { username: "aman.jain", name: "Aman Jain" },
+  { username: "keerti.agarwal", name: "Keerti Agarwal" },
+  { username: "harsh.nishad", name: "Harsh Narayan Nishad" },
+  { username: "prasoon.rawat", name: "Prasoon Priya Rawat" },
 ];
